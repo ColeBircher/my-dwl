@@ -116,7 +116,7 @@ LIBINPUT_CONFIG_TAP_MAP_LMR -- 1/2/3 finger tap maps to left/middle/right
 static const enum libinput_config_tap_button_map button_map = LIBINPUT_CONFIG_TAP_MAP_LRM;
 
 /* If you want to use the windows key for MODKEY, use WLR_MODIFIER_LOGO */
-#define MODKEY WLR_MODIFIER_ALT
+#define MODKEY WLR_MODIFIER_LOGO
 
 #define TAGKEYS(KEY,SKEY,TAG) \
 	{ MODKEY,                    KEY,            view,            {.ui = 1 << TAG} }, \
@@ -129,12 +129,30 @@ static const enum libinput_config_tap_button_map button_map = LIBINPUT_CONFIG_TA
 
 /* commands */
 static const char *termcmd[] = { "foot", NULL };
-static const char *menucmd[] = { "wmenu-run", NULL };
+
+static const char *volupcmd[] = { "wpctl", "set-volume", "@DEFAULT_AUDIO_SINK@", "5%+", NULL };
+static const char *voldowncmd[] = { "wpctl", "set-volume", "@DEFAULT_AUDIO_SINK@", "5%-", NULL };
+static const char *volmutecmd[] = { "wpctl", "set-mute", "@DEFAULT_AUDIO_SINK@", "toggle", NULL };
+
+static const char *brightnessupcmd[] = { "brightnessctl", "set", "10%+", NULL };
+static const char *brightnessdowncmd[] = { "brightnessctl", "set", "1%", NULL };
 
 static const Key keys[] = {
 	/* Note that Shift changes certain key codes: c -> C, 2 -> at, etc. */
 	/* modifier                  key                 function        argument */
-	{ MODKEY,                    XKB_KEY_p,          spawn,          {.v = menucmd} },
+
+	//Menu
+        { MODKEY,   XKB_KEY_p,      spawn, SHCMD("j4-dmenu-desktop --dmenu=\"wmenu -i\"") },
+
+	//Audio
+	{ 0,        XKB_KEY_XF86AudioRaiseVolume,        spawn,          {.v = volupcmd} }, 
+	{ 0,        XKB_KEY_XF86AudioLowerVolume,        spawn,          {.v = voldowncmd} }, 
+	{ 0,        XKB_KEY_XF86AudioMute,               spawn,          {.v = volmutecmd} }, 
+
+	//Brightess 
+	{ 0,              XKB_KEY_XF86MonBrightnessUp,   spawn,          {.v = brightnessupcmd} },
+        { 0,              XKB_KEY_XF86MonBrightnessDown, spawn,          {.v = brightnessdowncmd} },
+
 	{ MODKEY|WLR_MODIFIER_SHIFT, XKB_KEY_Return,     spawn,          {.v = termcmd} },
 	{ MODKEY,                    XKB_KEY_b,          togglebar,      {0} },
 	{ MODKEY,                    XKB_KEY_j,          focusstack,     {.i = +1} },

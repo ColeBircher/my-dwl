@@ -72,6 +72,8 @@
 #include "util.h"
 #include "drwl.h"
 
+static FILE *debug_log = NULL;
+
 /* macros */
 #define MAX(A, B)               ((A) > (B) ? (A) : (B))
 #define MIN(A, B)               ((A) < (B) ? (A) : (B))
@@ -403,6 +405,7 @@ static Monitor *xytomon(double x, double y);
 static void xytonode(double x, double y, struct wlr_surface **psurface,
 		Client **pc, LayerSurface **pl, double *nx, double *ny);
 static void zoom(const Arg *arg);
+void log_swallow_event(const char *action, Client *c, Client *toswallow);
 
 /* variables */
 static const char broken[] = "broken";
@@ -490,6 +493,31 @@ static xcb_atom_t netatom[NetLast];
 #include "client.h"
 
 /* function implementations */
+void 
+log_swallow_event(const char *action, Client *c, Client *toswallow)
+{
+    if (!debug_log) return;
+
+    time_t now;
+    time(&now);
+    struct tm *tm_info = localtime(&now);
+    char timestamp[20];
+    strftime(timestamp, sizeof(timestamp), "%Y-%m-%d %H:%M:%S", tm_info);
+    
+    fprintf(debug_log, "[%s] %s - ", timestamp, action);
+    if (c) {
+        const char *title = client_get_title(c);
+        fprintf(debug_log, "Client %p (pid: %d, title: '%s') ", c, c->pid, title ? title : "none");
+    }
+    if (toswallow) {
+        const char *title = client_get_title(toswallow);
+        fprintf(debug_log, "with %p (pid: %d, title: '%s')", toswallow, toswallow->pid, title ? title : "none");
+    }
+    fprintf(debug_log, "\n");
+    fflush(debug_log);
+
+
+}
 void
 applybounds(Client *c, struct wlr_box *bbox)
 {
@@ -542,8 +570,10 @@ applyrules(Client *c)
 	if (enableautoswallow && !c->noswallow && !c->isfloating &&
 			!c->surface.xdg->initial_commit) {
 		Client *p = termforwin(c);
-		if (p)
+		if (p)  {           
+			log_swallow_event("AUTOSWALLOW", c, p);
 			swallow(c, p);
+		}
 	}
 	setmon(c, mon, newtags);
 }
@@ -873,6 +903,11 @@ cleanup(void)
 	wlr_scene_node_destroy(&scene->tree.node);
 
 	drwl_fini();
+
+	if (debug_log) {
+		fclose(debug_log);
+    		debug_log = NULL;
+	}
 }
 
 void
@@ -2931,7 +2966,12 @@ swallow(Client *c, Client *toswallow)
 	/* Do not allow a client to swallow itself */
 	if (c == toswallow)
 		return;
-
+	/* Log the swallow event */
+	if (toswallow && !c->swallowing) {
+		log_swallow_event("SWALLOW", c, toswallow);
+	} else if (c->swallowing) {
+		log_swallow_event("UNSWALLOW", c, c->swallowing);
+	}
 	/* Swallow */
 	if (toswallow && !c->swallowing) {
 		c->swallowing = toswallow;
@@ -3100,6 +3140,7 @@ toggleswallow(const Arg *arg)
 void
 toggleautoswallow(const Arg *arg)
 {
+
 	enableautoswallow = !enableautoswallow;
 }
 
@@ -3599,7 +3640,10 @@ xwaylandready(struct wl_listener *listener, void *data)
 
 int
 main(int argc, char *argv[])
-{
+{ 
+	if(!debug_log){
+		debug_log = fopen("/tmp/dwl-log","a");
+	}
 	char *startup_cmd = NULL;
 	int c;
 
