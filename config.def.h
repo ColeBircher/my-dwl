@@ -137,6 +137,8 @@ static const char *volmutecmd[] = { "wpctl", "set-mute", "@DEFAULT_AUDIO_SINK@",
 static const char *brightnessupcmd[] = { "brightnessctl", "set", "10%+", NULL };
 static const char *brightnessdowncmd[] = { "brightnessctl", "set", "1%", NULL };
 
+static const char *screencapcmd[] = { "grim", NULL };
+
 static const Key keys[] = {
 	/* Note that Shift changes certain key codes: c -> C, 2 -> at, etc. */
 	/* modifier                  key                 function        argument */
@@ -153,6 +155,7 @@ static const Key keys[] = {
 	{ 0,              XKB_KEY_XF86MonBrightnessUp,   spawn,          {.v = brightnessupcmd} },
         { 0,              XKB_KEY_XF86MonBrightnessDown, spawn,          {.v = brightnessdowncmd} },
 
+	{ 0,                         XKB_KEY_Print,      spawn,          {.v = screencapcmd} },
 	{ MODKEY|WLR_MODIFIER_SHIFT, XKB_KEY_Return,     spawn,          {.v = termcmd} },
 	{ MODKEY,                    XKB_KEY_b,          togglebar,      {0} },
 	{ MODKEY,                    XKB_KEY_j,          focusstack,     {.i = +1} },
