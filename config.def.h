@@ -33,7 +33,7 @@ static int log_level = WLR_ERROR;
 
 /* Autostart */
 static const char *const autostart[] = {
-        "wbg", "/path/to/your/image", NULL,
+	"sh", "-c", "swaybg -i ~/Pictures/Wallpapers/kingBaldwin -m fill &", NULL,
         NULL /* terminate */
 };
 
@@ -67,7 +67,11 @@ static const MonitorRule monrules[] = {
 	{ "eDP-1",    0.5f,  1,      2,    &layouts[0], WL_OUTPUT_TRANSFORM_NORMAL,   -1,  -1 },
 	*/
 	/* defaults */
-	{ NULL,       0.55f, 1,      1,    &layouts[0], WL_OUTPUT_TRANSFORM_NORMAL,   -1,  -1 },
+	/* name       mfact  nmaster scale layout       rotate  x    y */
+	//{"DP-1",      -1,    -1,     1,    &layouts[0], WL_OUTPUT_TRANSFORM_NORMAL, -1, -1},
+	//{"HDMI-A-1",  -1,    -1,     1,    &layouts[1], WL_OUTPUT_TRANSFORM_NORMAL, -1, -1},
+	//{"eDP-1",     -1,    -1,     1,    &layouts[2], WL_OUTPUT_TRANSFORM_NORMAL, -1, -1},
+	{NULL,        0.55f,    1,     1,    &layouts[0],        WL_OUTPUT_TRANSFORM_NORMAL, -1, -1},  // Catch-all
 };
 
 /* keyboard */
@@ -139,6 +143,7 @@ static const enum libinput_config_tap_button_map button_map = LIBINPUT_CONFIG_TA
 
 /* commands */
 static const char *termcmd[] = { "foot", NULL };
+static const char *browser[] = { "zen-browser", NULL };
 
 static const char *volupcmd[] = { "wpctl", "set-volume", "@DEFAULT_AUDIO_SINK@", "5%+", NULL };
 static const char *voldowncmd[] = { "wpctl", "set-volume", "@DEFAULT_AUDIO_SINK@", "5%-", NULL };
@@ -154,7 +159,7 @@ static const Key keys[] = {
 	/* modifier                  key                 function        argument */
 
 	//Menu
-        { MODKEY,   XKB_KEY_p,      spawn, SHCMD("j4-dmenu-desktop --dmenu=\"wmenu -i\"") },
+        { MODKEY,   XKB_KEY_p,      spawn, SHCMD("env QT_QPA_PLATFORM=xcb j4-dmenu-desktop --dmenu=\"wmenu -i\"") },
 
 	//Audio
 	{ 0,        XKB_KEY_XF86AudioRaiseVolume,        spawn,          {.v = volupcmd} }, 
@@ -167,6 +172,7 @@ static const Key keys[] = {
 
 	{ 0,                         XKB_KEY_Print,      spawn,          {.v = screencapcmd} },
 	{ MODKEY|WLR_MODIFIER_SHIFT, XKB_KEY_Return,     spawn,          {.v = termcmd} },
+	{ MODKEY|WLR_MODIFIER_SHIFT, XKB_KEY_B,          spawn,          {.v = browser} },
 	{ MODKEY,                    XKB_KEY_b,          togglebar,      {0} },
 	{ MODKEY,                    XKB_KEY_j,          focusstack,     {.i = +1} },
 	{ MODKEY,                    XKB_KEY_k,          focusstack,     {.i = -1} },
