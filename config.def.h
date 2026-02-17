@@ -33,7 +33,7 @@ static int log_level = WLR_ERROR;
 
 /* Autostart */
 static const char *const autostart[] = {
-	"sh", "-c", "swaybg -i ~/Pictures/Wallpapers/kingBaldwin -m fill &", NULL,
+	"sh", "-c", "swaybg -i ~/Pictures/Wallpapers/city.png -m fill &", NULL,
         NULL /* terminate */
 };
 
@@ -142,12 +142,13 @@ static const enum libinput_config_tap_button_map button_map = LIBINPUT_CONFIG_TA
 #define SHCMD(cmd) { .v = (const char*[]){ "/bin/sh", "-c", cmd, NULL } }
 
 /* commands */
-static const char *termcmd[] = { "foot", NULL };
+static const char *termcmd[] = { "alacritty", NULL };
 static const char *browser[] = { "zen-browser", NULL };
 
 static const char *volupcmd[] = { "wpctl", "set-volume", "@DEFAULT_AUDIO_SINK@", "5%+", NULL };
 static const char *voldowncmd[] = { "wpctl", "set-volume", "@DEFAULT_AUDIO_SINK@", "5%-", NULL };
 static const char *volmutecmd[] = { "wpctl", "set-mute", "@DEFAULT_AUDIO_SINK@", "toggle", NULL };
+static const char *micmutecmd[]  = { "wpctl", "set-mute", "@DEFAULT_AUDIO_SOURCE@", "toggle", NULL };
 
 static const char *brightnessupcmd[] = { "brightnessctl", "set", "10%+", NULL };
 static const char *brightnessdowncmd[] = { "brightnessctl", "set", "1%", NULL };
@@ -165,7 +166,7 @@ static const Key keys[] = {
 	{ 0,        XKB_KEY_XF86AudioRaiseVolume,        spawn,          {.v = volupcmd} }, 
 	{ 0,        XKB_KEY_XF86AudioLowerVolume,        spawn,          {.v = voldowncmd} }, 
 	{ 0,        XKB_KEY_XF86AudioMute,               spawn,          {.v = volmutecmd} }, 
-
+	{ 0,	    XKB_KEY_XF86AudioMicMute,            spawn,          {.v = micmutecmd } },
 	//Brightess 
 	{ 0,              XKB_KEY_XF86MonBrightnessUp,   spawn,          {.v = brightnessupcmd} },
         { 0,              XKB_KEY_XF86MonBrightnessDown, spawn,          {.v = brightnessdowncmd} },
