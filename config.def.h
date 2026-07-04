@@ -4,15 +4,15 @@
                         ((hex >> 8) & 0xFF) / 255.0f, \
                         (hex & 0xFF) / 255.0f }
 /* appearance */
-static const int sloppyfocus               = 1;  /* focus follows mouse */
+static const int sloppyfocus               = 0;  /* focus follows mouse */
 static const int bypass_surface_visibility = 0;  /* 1 means idle inhibitors will disable idle tracking even if it's surface isn't visible  */
 static const unsigned int borderpx         = 1;  /* border pixel of windows */
 static const int showbar                   = 1; /* 0 means no bar */
-static const int topbar                    = 1; /* 0 means bottom bar */
-static const int smartgaps                 = 0;  /* 1 means no outer gap when there is only one window */
+static const int topbar                    = 0; /* 0 means bottom bar */
+static const int smartgaps                 = 1;  /* 1 means no outer gap when there is only one window */
 static int gaps                            = 1;  /* 1 means gaps between windows are added */
 static const unsigned int gappx            = 10; /* gap pixel between windows */
-static const char *fonts[]                 = {"monospace:size=10"};
+static const char *fonts[]                 = {"Noto Sans Mono:size=10"};
 static const float rootcolor[]             = COLOR(0x000000ff);
 /* This conforms to the xdg-protocol. Set the alpha to zero to restore the old behavior */
 static const float fullscreen_bg[]         = {0.1f, 0.1f, 0.1f, 1.0f}; /* You can also use glsl colors */
@@ -21,12 +21,22 @@ static float swallowborder = 1.0f; /* add this multiplied by borderpx to border 
 static uint32_t colors[][3]                = {
 	/*               fg          bg          border    */
 	[SchemeNorm] = { 0xbbbbbbff, 0x222222ff, 0x444444ff },
-	[SchemeSel]  = { 0xeeeeeeff, 0x005577ff, 0x005577ff },
+	[SchemeSel]  = { 0xeeeeeeff, 0x5CA1AAff, 0x5CA1AAff },
 	[SchemeUrg]  = { 0,          0,          0x770000ff },
 };
 
 /* tagging - TAGCOUNT must be no greater than 31 */
-static char *tags[] = { "1", "2", "3", "4", "5", "6", "7", "8", "9" };
+static char *tags[] = {
+    "🌐",  // browser
+    "💻",  // development / terminal
+    "✉️",  // email
+    "🎵",  // music player
+    "📚",  // reading (replaces chat)
+    "📁",  // files / file manager
+    "🖥️",  // monitoring (replaces IDE / IDE workspace)
+    "🧰",  // multipurpose tools (replaces settings)
+    "📦"   // builds / packaging / software tools
+};
 
 /* logging */
 static int log_level = WLR_ERROR;
@@ -34,17 +44,49 @@ static int log_level = WLR_ERROR;
 /* Autostart */
 static const char *const autostart[] = {
 	"sh", "-c", "swaybg -i ~/Pictures/Wallpapers/city.png -m fill &", NULL,
+	"mako", NULL,
         NULL /* terminate */
 };
 
 
 /* NOTE: ALWAYS keep a rule declared even if you don't use rules (e.g leave at least one example) */
 static const Rule rules[] = {
-	/* app_id             title       tags mask     isfloating   isterm   noswallow   monitor */
-	/* examples: */
-	{ "foot",             NULL,       0,            0,           1,       0,          -1 },
-	{ "Gimp_EXAMPLE",     NULL,       0,            1,           0,       0,          -1 }, /* Start on currently visible tags floating, not tiled */
-	{ "firefox_EXAMPLE",  NULL,       1 << 8,       0,           0,       0,          -1 }, /* Start on ONLY tag "9" */
+    /* app_id        title   tags mask   floating   isterm   noswallow   monitor */
+
+    /* terminals */
+    { "Alacritty",   NULL,   0,    0,         1,       0,          -1 },
+
+    /* browser */
+    { "Zen Browser",     NULL,   1 << 0,    0,         0,       0,          -1 },
+    { "zen-browser",     NULL,   1 << 0,    0,         0,       0,          -1 },
+    { "zen-bin",     NULL,   1 << 0,    0,         0,       0,          -1 },
+    { "Brave",       NULL,   1 << 0,    0,         0,       0,          -1 },
+
+    /* email */
+    { "Thunderbird", NULL,   1 << 2,    0,         0,       0,          -1 },
+
+    /* music */
+    { "Cider",     NULL,   1 << 3,    0,         0,       0,          -1 },
+
+    /* reading / docs */
+    { "zathura",     NULL,   1 << 4,    0,         0,       0,          -1 },
+
+    /* file manager */
+    { "Thunar",    NULL,   1 << 5,    0,         0,       0,          -1 },
+    { "File Manager",    NULL,   1 << 5,    0,         0,       0,          -1 },
+
+    /* monitoring / IDE */
+    { "btop",        NULL,   1 << 6,    0,         0,       0,          -1 },
+    { "s-tui",        NULL,   1 << 6,    0,         0,       0,          -1 },
+
+    /* tools / settings */
+    { "pavucontrol", NULL,   1 << 7,    1,         0,       0,          -1 },
+
+    /* builds / packaging */
+    { "makepkg",     NULL,   1 << 8,    0,         1,       0,          -1 },
+
+    /* example: multi-tag or floating utility */
+    { "gimp",        NULL,   1 << 5,    1,         0,       0,          -1 },
 };
 
 /* layout(s) */
@@ -121,7 +163,7 @@ LIBINPUT_CONFIG_ACCEL_PROFILE_FLAT
 LIBINPUT_CONFIG_ACCEL_PROFILE_ADAPTIVE
 */
 static const enum libinput_config_accel_profile accel_profile = LIBINPUT_CONFIG_ACCEL_PROFILE_ADAPTIVE;
-static const double accel_speed = 0.0;
+static const double accel_speed = 1000.0;
 
 /* You can choose between:
 LIBINPUT_CONFIG_TAP_MAP_LRM -- 1/2/3 finger tap maps to left/right/middle
@@ -153,15 +195,16 @@ static const char *micmutecmd[]  = { "wpctl", "set-mute", "@DEFAULT_AUDIO_SOURCE
 static const char *brightnessupcmd[] = { "brightnessctl", "set", "10%+", NULL };
 static const char *brightnessdowncmd[] = { "brightnessctl", "set", "1%", NULL };
 
-static const char *screencapcmd[] = { "grim", NULL };
+static const char *screencapcmd[] = { "screencap.sh", NULL };
+static const char *prtsc[] = { "grim", NULL };
 
 static const Key keys[] = {
 	/* Note that Shift changes certain key codes: c -> C, 2 -> at, etc. */
 	/* modifier                  key                 function        argument */
 
 	//Menu
-        { MODKEY,   XKB_KEY_p,      spawn, SHCMD("env QT_QPA_PLATFORM=xcb j4-dmenu-desktop --dmenu=\"wmenu -i\"") },
 
+	{ MODKEY,   XKB_KEY_p,      spawn, SHCMD("j4-dmenu-desktop --dmenu='wmenu -i -f \"Noto Sans 12\" -l 10 -S \"#5CA1AA\"'")},
 	//Audio
 	{ 0,        XKB_KEY_XF86AudioRaiseVolume,        spawn,          {.v = volupcmd} }, 
 	{ 0,        XKB_KEY_XF86AudioLowerVolume,        spawn,          {.v = voldowncmd} }, 
@@ -171,7 +214,8 @@ static const Key keys[] = {
 	{ 0,              XKB_KEY_XF86MonBrightnessUp,   spawn,          {.v = brightnessupcmd} },
         { 0,              XKB_KEY_XF86MonBrightnessDown, spawn,          {.v = brightnessdowncmd} },
 
-	{ 0,                         XKB_KEY_Print,      spawn,          {.v = screencapcmd} },
+	{ WLR_MODIFIER_SHIFT,       XKB_KEY_Print,      spawn,          {.v = prtsc} },
+	{ 0,                        XKB_KEY_Print,      spawn,          {.v = screencapcmd} },
 	{ MODKEY|WLR_MODIFIER_SHIFT, XKB_KEY_Return,     spawn,          {.v = termcmd} },
 	{ MODKEY|WLR_MODIFIER_SHIFT, XKB_KEY_B,          spawn,          {.v = browser} },
 	{ MODKEY,                    XKB_KEY_b,          togglebar,      {0} },
